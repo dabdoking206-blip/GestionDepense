@@ -7,7 +7,7 @@ conn = connection.cursor()
 conn.executescript("""
 CREATE TABLE IF NOT EXISTS Revenus (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    montant REAL NOT NULL,
+    montant INTEGER NOT NULL,
     date TEXT,
     type TEXT
 );
