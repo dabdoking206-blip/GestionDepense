@@ -14,9 +14,9 @@ CREATE TABLE IF NOT EXISTS Revenus (
 
 CREATE TABLE IF NOT EXISTS Depenses (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    montant REAL NOT NULL,
+    montant INTEGER NOT NULL,
     date TEXT,
-    moyenDePaiement TEXT,
+    moyen_paiement TEXT,
     motif TEXT,
     categorie TEXT
 );
