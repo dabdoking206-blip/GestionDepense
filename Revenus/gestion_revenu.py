@@ -68,7 +68,7 @@ def lister_revenus():
 
 
 
-def rechercher_revenu(id_revenu):
+def obtenir_revenu(id_revenu):
 
     connexion = connecter_bd()
     curseur = connexion.cursor()
@@ -83,6 +83,49 @@ def rechercher_revenu(id_revenu):
     connexion.close()
 
     return revenu
+
+
+
+def rechercher_revenu(type_revenu=None, date_debut=None, date_fin=None,
+                      montant_min=None, montant_max=None):
+    connexion = connecter_bd()
+    curseur = connexion.cursor()
+
+    # WHERE 1=1 est toujours vrai : on peut ajouter des conditions avec AND
+    requete = "SELECT id, montant, date, type FROM revenus WHERE 1=1"
+    parametres = []
+
+    # Chercher par type (contient le mot : "sal" trouve "Salaire")
+    if type_revenu:
+        requete += " AND type LIKE ?"
+        parametres.append("%" + type_revenu + "%")
+
+    # Chercher par période
+    if date_debut is not None:
+        requete += " AND date >= ?"
+        parametres.append(date_debut)
+
+    if date_fin is not None:
+        requete += " AND date <= ?"
+        parametres.append(date_fin)
+
+    # Chercher par montant
+    if montant_min is not None:
+        requete += " AND montant >= ?"
+        parametres.append(montant_min)
+
+    if montant_max is not None:
+        requete += " AND montant <= ?"
+        parametres.append(montant_max)
+
+    requete += " ORDER BY date DESC, id DESC"
+
+    curseur.execute(requete, parametres)
+    revenus = curseur.fetchall()
+
+    connexion.close()
+
+    return revenus
 
 
 def modifier_revenu(id_revenu, montant, date, type_revenu):
