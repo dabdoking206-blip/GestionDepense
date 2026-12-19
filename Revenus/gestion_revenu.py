@@ -9,10 +9,15 @@ def verifier_revenu(montant, date, type_revenu):
     if montant <= 0:
         return "Le montant doit être supérieur à 0."
 
-    # Vérifier la date
+    # Vérifier la date : format AAAA-MM-JJ, écrit exactement ainsi
     try:
-        datetime.strptime(date, "%Y-%m-%d")
+        date_lue = datetime.strptime(date, "%Y-%m-%d")
     except (ValueError, TypeError):
+        return "La date doit être au format AAAA-MM-JJ."
+
+    # On réécrit la date lue : si elle est différente du texte tapé
+    # (par exemple "2026-1-5" devient "2026-01-05"), on refuse
+    if date_lue.strftime("%Y-%m-%d") != date:
         return "La date doit être au format AAAA-MM-JJ."
 
     # Vérifier le type de revenu
