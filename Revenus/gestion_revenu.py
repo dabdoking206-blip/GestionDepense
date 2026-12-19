@@ -19,8 +19,26 @@ def ajouter_revenu(montant, date, type_revenu):
     curseur = connexion.cursor()
     curseur.execute(
         "INSERT INTO revenus (montant, date, type) VALUES (?, ?, ?)",
-        (montant, date, type)
+        (montant, date, type_revenu)
     )
     connexion.commit()   
     connexion.close()
     return True
+
+
+
+def lister_revenus():
+    connexion = connecter_bd()
+    curseur = connexion.cursor()
+
+    # 2. Demander tous les revenus, du plus récent au plus ancien
+    curseur.execute("SELECT id, montant, date, type FROM revenus ORDER BY date DESC")
+
+    # 3. Récupérer toutes les lignes trouvées (une liste)
+    revenus = curseur.fetchall()
+
+    # 4. Fermer la connexion
+    #    (pas de commit ici : on lit seulement, on ne modifie rien)
+    connexion.close()
+
+    return revenus
