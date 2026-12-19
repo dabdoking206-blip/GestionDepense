@@ -182,33 +182,6 @@ def supprimer_revenu(id_revenu):
 
 
 
-def historique_revenus(date_debut=None, date_fin=None):
-    connexion = connecter_bd()
-    curseur = connexion.cursor()
-
-    requete = "SELECT id, montant, date, type FROM revenus WHERE 1=1"
-    parametres = []
-
-    if date_debut is not None:
-        requete += " AND date >= ?"
-        parametres.append(date_debut)
-
-    if date_fin is not None:
-        requete += " AND date <= ?"
-        parametres.append(date_fin)
-
-    requete += " ORDER BY date DESC, id DESC"
-
-    curseur.execute(requete, parametres)
-
-    revenus = curseur.fetchall()
-
-    connexion.close()
-
-    return revenus
-
-
-
 def calculer_total_revenus():
     connexion = connecter_bd()
     curseur = connexion.cursor()
