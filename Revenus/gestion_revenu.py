@@ -1,28 +1,46 @@
 from datetime import datetime
 from DB.database import connecter_bd
 
+def verifier_revenu(montant, date, type_revenu):
+    # Vérifier le montant
+    if not isinstance(montant, int) or isinstance(montant, bool):
+        return "Le montant doit être un nombre entier."
 
-def ajouter_revenu(montant, date, type_revenu):
     if montant <= 0:
-        print("Erreur : le montant doit être supérieur à 0.")
-        return False
+        return "Le montant doit être supérieur à 0."
 
-    # 2. Vérifier la date : elle doit être au format AAAA-MM-JJ
+    # Vérifier la date
     try:
         datetime.strptime(date, "%Y-%m-%d")
-    except ValueError:
-        print("Erreur : la date doit être au format AAAA-MM-JJ.")
+    except (ValueError, TypeError):
+        return "La date doit être au format AAAA-MM-JJ."
+
+    # Vérifier le type de revenu
+    if not isinstance(type_revenu, str) or type_revenu.strip() == "":
+        return "Le type de revenu est obligatoire."
+
+    return None
+
+
+def ajouter_revenu(montant, date, type_revenu):
+
+    erreur = verifier_revenu(montant, date, type_revenu)
+
+    if erreur is not None:
+        print(erreur)
         return False
 
-    # 3. Enregistrer le revenu dans la base de données
     connexion = connecter_bd()
     curseur = connexion.cursor()
+
     curseur.execute(
         "INSERT INTO revenus (montant, date, type) VALUES (?, ?, ?)",
         (montant, date, type_revenu)
     )
-    connexion.commit()   
+
+    connexion.commit()
     connexion.close()
+
     return True
 
 
@@ -42,3 +60,119 @@ def lister_revenus():
     connexion.close()
 
     return revenus
+
+
+
+def rechercher_revenu(id_revenu):
+
+    connexion = connecter_bd()
+    curseur = connexion.cursor()
+
+    curseur.execute(
+        "SELECT id, montant, date, type FROM revenus WHERE id = ?",
+        (id_revenu,)
+    )
+
+    revenu = curseur.fetchone()
+
+    connexion.close()
+
+    return revenu
+
+
+def modifier_revenu(id_revenu, montant, date, type_revenu):
+
+    erreur = verifier_revenu(montant, date, type_revenu)
+
+    if erreur is not None:
+        print(erreur)
+        return False
+
+    connexion = connecter_bd()
+    curseur = connexion.cursor()
+
+    curseur.execute(
+        """UPDATE revenus
+           SET montant = ?, date = ?, type = ?
+           WHERE id = ?""",
+        (montant, date, type_revenu, id_revenu)
+    )
+
+    connexion.commit()
+
+    modification = curseur.rowcount
+
+    connexion.close()
+
+    if modification == 0:
+        print("Aucun revenu trouvé avec cet identifiant.")
+        return False
+
+    return True
+
+
+def supprimer_revenu(id_revenu):
+    connexion = connecter_bd()
+    curseur = connexion.cursor()
+
+    curseur.execute(
+        "DELETE FROM revenus WHERE id = ?",
+        (id_revenu,)
+    )
+
+    connexion.commit()
+
+    suppression = curseur.rowcount
+
+    connexion.close()
+
+    if suppression == 0:
+        print("Aucun revenu trouvé avec cet identifiant.")
+        return False
+
+    return True
+
+
+
+def historique_revenus(date_debut=None, date_fin=None):
+    connexion = connecter_bd()
+    curseur = connexion.cursor()
+
+    requete = "SELECT id, montant, date, type FROM revenus WHERE 1=1"
+    parametres = []
+
+    if date_debut is not None:
+        requete += " AND date >= ?"
+        parametres.append(date_debut)
+
+    if date_fin is not None:
+        requete += " AND date <= ?"
+        parametres.append(date_fin)
+
+    requete += " ORDER BY date DESC, id DESC"
+
+    curseur.execute(requete, parametres)
+
+    revenus = curseur.fetchall()
+
+    connexion.close()
+
+    return revenus
+
+
+
+def calculer_total_revenus():
+    connexion = connecter_bd()
+    curseur = connexion.cursor()
+
+    curseur.execute("SELECT SUM(montant) FROM revenus")
+
+    resultat = curseur.fetchone()
+
+    connexion.close()
+
+    if resultat[0] is None:
+        return 0
+
+    return resultat[0]
+
