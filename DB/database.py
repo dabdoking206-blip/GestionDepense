@@ -16,7 +16,7 @@ def creer_tables():
     curseur.execute(''' 
         CREATE TABLE IF NOT EXISTS revenus (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            montant DECIMAL(10, 2) NOT NULL,
+            montant INTEGER NOT NULL,
             date DATE NOT NULL,
             type VARCHAR NOT NULL)''')
 
@@ -24,7 +24,7 @@ def creer_tables():
     curseur.execute(''' 
         CREATE TABLE IF NOT EXISTS depenses (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            montant DECIMAL(10, 2) NOT NULL,
+            montant INTEGER NOT NULL,
             date DATE NOT NULL,
             moyen_paiement VARCHAR NOT NULL,
             motif TEXT NOT NULL,
@@ -35,5 +35,6 @@ def creer_tables():
     connexion.commit() # Enregistre définitivement les modifications dans la base de données
     connexion.close()
     
-# Appeler la fonction pour créer les tables
-creer_tables()
+# Appeler la fonction pour créer les tables lors de l'execution du script
+if __name__ == "__main__":
+    creer_tables()
