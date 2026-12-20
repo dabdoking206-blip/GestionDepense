@@ -10,7 +10,6 @@ def connecter_bd():
     chemin_bd = os.path.join(dossier, "database.db")  # le chemin complet du fichier de la base de donnees
     # print(chemin_bd)
     return sqlite3.connect(chemin_bd)  # retourne la connexion à la base de données
-connecter_bd()
 #
 # def creer_tables():
 #     connexion = connecter_bd()

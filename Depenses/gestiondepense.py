@@ -1,6 +1,8 @@
 import pandas as pd
 from DB.database import connecter_bd
 from datetime import datetime
+from pathlib import Path
+import os
 
 
 
@@ -174,7 +176,13 @@ def genere_un_rapport_excel(liste_depense,nameDoc="depense.xlsx"):
         "Moyen de Paiement":moyen_paiements,
         "Catégories":categories
     })
-    df.to_excel(nameDoc,index=False)
+    p = Path().cwd()
+    p = p.parent
+    p1 = p / "Rapport"
+    p1.mkdir(exist_ok=True)
+    fichier = p1 / nameDoc
+    print(fichier)
+    df.to_excel(fichier,index=False)
 
 def generer_rapport_excel_mensuel():
     annee = datetime.now().year
@@ -194,7 +202,6 @@ def generer_rapport_excel_mensuel():
         liste =  list(curseur.fetchall())
         print(liste)
     genere_un_rapport_excel(liste,nameDoc=f"Rapport du {mois} mois de l'annes {annee}.xlsx")
-
 
 
 
