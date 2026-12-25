@@ -3,7 +3,6 @@ from DB.database import connecter_bd
 from datetime import datetime
 from pathlib import Path
 import matplotlib.pyplot as plt
-import os
 
 
 
@@ -87,6 +86,7 @@ def modifier_depense(id,montant,date,motif,moyen_paiement,categorie):
         curseur.execute("""UPDATE Depenses SET montant=:montant,date=:date,
         motif=:motif,moyen_paiement=:moyen_paiement,categorie=:categorie WHERE id = :id
         """, donnees)
+        print("Depense ajouté avec succées")
         return True
 
 
