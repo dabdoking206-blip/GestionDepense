@@ -2,6 +2,7 @@ import pandas as pd
 from DB.database import connecter_bd
 from datetime import datetime
 from pathlib import Path
+import matplotlib.pyplot as plt
 import os
 
 
@@ -181,7 +182,7 @@ def genere_un_rapport_excel(liste_depense,nameDoc="depense.xlsx"):
     p1 = p / "Rapport"
     p1.mkdir(exist_ok=True)
     fichier = p1 / nameDoc
-    print(fichier)
+    # print(fichier)
     df.to_excel(fichier,index=False)
 
 def generer_rapport_excel_mensuel():
@@ -200,8 +201,37 @@ def generer_rapport_excel_mensuel():
         curseur = connection.cursor()
         curseur.execute(requete, parametres)
         liste =  list(curseur.fetchall())
-        print(liste)
+        # print(liste)
     genere_un_rapport_excel(liste,nameDoc=f"Rapport du {mois} mois de l'annes {annee}.xlsx")
 
+def evolution_depense_par_rapport_date(liste_depense):
+    dates = []
+    montants = []
+    for id, montant,date, motif, moyen_paiement, categorie in liste_depense:
+        dates.append(date)
+        montants.append(montant)
+    data = {
+        "date": dates,
+        "montant": montants,
+    }
+    df = pd.DataFrame(data)
+    df["date"] = pd.to_datetime(
+        df["date"],
+        format="%d/%m/%Y"
+    )
+    df["date"] = pd.to_datetime(df["date"])
+    #df.set_index("date", inplace=True)
+    df["montant"].plot()
+    plt.title("Évolution des dépenses quotidiennes")
+    plt.xlabel("Date")
+    plt.ylabel("Montant (FCFA)")
+    plt.grid()
+    p = Path().cwd()
+    p = p.parent
+    p1 = p / "MesCourbes"
+    p1.mkdir(exist_ok=True)
+    nameDoc = f"depenses_du_{datetime.now()}.png"
+    fichier = p1 / nameDoc
+    plt.savefig(fichier,dpi=300,bbox_inches="tight",transparent=False)
 
-
+evolution_depense_par_rapport_date(get_all_Depenses())
