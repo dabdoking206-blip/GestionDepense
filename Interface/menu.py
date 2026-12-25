@@ -1,11 +1,10 @@
-def gestion_depense(choix):
-    pass
+from .menuDepense import gestion_depense
 
 def gestion_revenus(choix):
     pass
 
 def quitter():
-    pass
+    exit()
 
 
 

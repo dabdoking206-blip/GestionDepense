@@ -66,7 +66,6 @@ def ajouter_depense(montant, date, motif, moyen_paiement, categorie)->bool:
             )
         """, donnees)
         return True
-ajouter_depense(254000,"18/9/2018","J'ai acheter un parfun","Miix By yas","Beauté")
 def modifier_depense(id,montant,date,motif,moyen_paiement,categorie):
     errors = verifier_depense(montant,date,motif,moyen_paiement,categorie)
     if errors:
@@ -133,17 +132,19 @@ def rechercher_depense(date_debut=None,date_fin=None,motif=None,moyen_paiement=N
 
 def supprimer_Depense(id):
     with connecter_bd() as connection:
-        curseur=connection.cursor()
-        data = {"id":id}
+        curseur = connection.cursor()
+        data = {"id": id}
         curseur.execute("""
-        DELETE FROM Depenses WHERE id=:id
-        """,data)
+            DELETE FROM Depenses WHERE id = :id
+        """, data)
+        return curseur.rowcount > 0
 
 def get_all_Depenses():
     with connecter_bd() as connection:
         curseur = connection.cursor()
         curseur.execute("SELECT * FROM Depenses ORDER BY date DESC")
-        return curseur.fetchall()
+        #print(curseur.fetchall())
+        return list(curseur.fetchall())
 
 def show_depense(id):
     with connecter_bd() as connection:
@@ -234,4 +235,3 @@ def evolution_depense_par_rapport_date(liste_depense):
     fichier = p1 / nameDoc
     plt.savefig(fichier,dpi=300,bbox_inches="tight",transparent=False)
 
-evolution_depense_par_rapport_date(get_all_Depenses())
