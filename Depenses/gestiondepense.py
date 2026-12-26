@@ -151,8 +151,9 @@ def show_depense(id):
         curseur = connection.cursor()
         data={"id":id}
         curseur.execute("SELECT * FROM Depenses WHERE id=:id",data)
+        if curseur.rowcount == 0:
+            return None
         return curseur.fetchone()
-
 def get_sum_all_Montant():
     with connecter_bd() as connection:
         curseur = connection.cursor()
