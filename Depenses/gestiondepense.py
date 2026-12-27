@@ -2,7 +2,7 @@ import pandas as pd
 from DB.database import connecter_bd
 from datetime import datetime
 from pathlib import Path
-import os
+import matplotlib.pyplot as plt
 
 
 
@@ -66,7 +66,6 @@ def ajouter_depense(montant, date, motif, moyen_paiement, categorie)->bool:
             )
         """, donnees)
         return True
-ajouter_depense(254000,"18/9/2018","J'ai acheter un parfun","Miix By yas","Beauté")
 def modifier_depense(id,montant,date,motif,moyen_paiement,categorie):
     errors = verifier_depense(montant,date,motif,moyen_paiement,categorie)
     if errors:
@@ -86,6 +85,7 @@ def modifier_depense(id,montant,date,motif,moyen_paiement,categorie):
         curseur.execute("""UPDATE Depenses SET montant=:montant,date=:date,
         motif=:motif,moyen_paiement=:moyen_paiement,categorie=:categorie WHERE id = :id
         """, donnees)
+        print("Depense ajouté avec succées")
         return True
 
 
@@ -132,25 +132,28 @@ def rechercher_depense(date_debut=None,date_fin=None,motif=None,moyen_paiement=N
 
 def supprimer_Depense(id):
     with connecter_bd() as connection:
-        curseur=connection.cursor()
-        data = {"id":id}
+        curseur = connection.cursor()
+        data = {"id": id}
         curseur.execute("""
-        DELETE FROM Depenses WHERE id=:id
-        """,data)
+            DELETE FROM Depenses WHERE id = :id
+        """, data)
+        return curseur.rowcount > 0
 
 def get_all_Depenses():
     with connecter_bd() as connection:
         curseur = connection.cursor()
         curseur.execute("SELECT * FROM Depenses ORDER BY date DESC")
-        return curseur.fetchall()
+        #print(curseur.fetchall())
+        return list(curseur.fetchall())
 
 def show_depense(id):
     with connecter_bd() as connection:
         curseur = connection.cursor()
         data={"id":id}
         curseur.execute("SELECT * FROM Depenses WHERE id=:id",data)
+        if curseur.rowcount == 0:
+            return None
         return curseur.fetchone()
-
 def get_sum_all_Montant():
     with connecter_bd() as connection:
         curseur = connection.cursor()
@@ -181,7 +184,7 @@ def genere_un_rapport_excel(liste_depense,nameDoc="depense.xlsx"):
     p1 = p / "Rapport"
     p1.mkdir(exist_ok=True)
     fichier = p1 / nameDoc
-    print(fichier)
+    # print(fichier)
     df.to_excel(fichier,index=False)
 
 def generer_rapport_excel_mensuel():
@@ -200,8 +203,36 @@ def generer_rapport_excel_mensuel():
         curseur = connection.cursor()
         curseur.execute(requete, parametres)
         liste =  list(curseur.fetchall())
-        print(liste)
+        # print(liste)
     genere_un_rapport_excel(liste,nameDoc=f"Rapport du {mois} mois de l'annes {annee}.xlsx")
 
-
+def evolution_depense_par_rapport_date(liste_depense):
+    dates = []
+    montants = []
+    for id, montant,date, motif, moyen_paiement, categorie in liste_depense:
+        dates.append(date)
+        montants.append(montant)
+    data = {
+        "date": dates,
+        "montant": montants,
+    }
+    df = pd.DataFrame(data)
+    df["date"] = pd.to_datetime(
+        df["date"],
+        format="%d/%m/%Y"
+    )
+    df["date"] = pd.to_datetime(df["date"])
+    #df.set_index("date", inplace=True)
+    df["montant"].plot()
+    plt.title("Évolution des dépenses quotidiennes")
+    plt.xlabel("Date")
+    plt.ylabel("Montant (FCFA)")
+    plt.grid()
+    p = Path().cwd()
+    p = p.parent
+    p1 = p / "MesCourbes"
+    p1.mkdir(exist_ok=True)
+    nameDoc = f"depenses_du_{datetime.now()}.png"
+    fichier = p1 / nameDoc
+    plt.savefig(fichier,dpi=300,bbox_inches="tight",transparent=False)
 

@@ -1,5 +1,13 @@
 from datetime import datetime
-from Revenus.gestion_revenu import *
+from Revenus.gestion_revenu import (
+    ajouter_revenu,
+    obtenir_revenu,
+    modifier_revenu,
+    rechercher_revenu,
+    supprimer_revenu,
+    lister_revenus,
+    calculer_total_revenus
+)
 
 
 def saisie_revenu():
