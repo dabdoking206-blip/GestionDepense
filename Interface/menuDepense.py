@@ -84,6 +84,9 @@ def gestion_depense():
         case 7: generation_rapport()
         case 8:generation_rapport_mensuel()
         case 9:generation_du_graphe()
+        case 10:
+            from .menu import menu
+            menu()
 
 def voir_details_dep():
     num = int(input("Saisir le numéro de la dépense à modifier : "))
